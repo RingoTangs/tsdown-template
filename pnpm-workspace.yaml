@@ -4,4 +4,9 @@ trustPolicy: no-downgrade
 
 trustPolicyExclude:
   - undici-types@6.21.0
+
 shellEmulator: true
+
+overrides:
+  # 1.6.28 requires TypeScript 6. Remove this pin when upgrading TypeScript to 6 or later.
+  '@antfu/eslint-config@9.5.1>@vitest/eslint-plugin': 1.6.27
