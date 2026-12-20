@@ -6,7 +6,6 @@
 
 <p align="center">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%3E%3D22-5FA04E?logo=nodedotjs&logoColor=white">
   <img alt="pnpm" src="https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white">
   <img alt="tsdown" src="https://img.shields.io/badge/tsdown-0.23-0F172A?logo=vite&logoColor=white">
   <img alt="Vitest" src="https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white">
@@ -24,16 +23,17 @@
 
 ## Requirements
 
-- Node.js `>=22` to run the package
 - For development, we recommend the Node.js version in `.nvmrc`. CI and release workflows use this version.
 - pnpm `10`
 
 ## Development
 
 - `pnpm i` installs dependencies
-- `pnpm dev` creates an unminified local development build
+- `pnpm dev` creates an unminified local development build with source maps
+- `pnpm dev:watch` rebuilds on source changes
 - `pnpm build` creates a minified production build, with publint package checks and attw TypeScript type resolution compatibility checks (`node16` profile) enabled only in production
 - `pnpm test` runs the Vitest suite once
+- `pnpm test:watch` reruns affected tests on changes
 - `pnpm lint` runs ESLint over the repository
 - `pnpm lint:fix` applies safe ESLint fixes
 - `pnpm format` checks formatting with Prettier
@@ -46,7 +46,7 @@
 ## Usage
 
 1. Select **Use this template** on GitHub to create a new repository.
-2. Update the package name and related metadata in `package.json`.
+2. Update these fields in `package.json` — `name`, `version`, `description`, `author`, `repository`, `bugs`, `homepage`.
 3. Replace the example code in `src/` with your library implementation.
 4. Install dependencies with `pnpm install`. If you use nvm, run the following commands from the project root.
 
@@ -59,7 +59,40 @@
 5. Run `pnpm dev` during development.
 6. Verify changes with `pnpm check` and run `pnpm build` to check the production package.
 
-The build targets Node.js (`platform: 'node'`).
+## Choosing a runtime
+
+Library source uses ES2020 standard library types without ambient Node.js or DOM globals. Use ESM across platforms and CJS for Node.js. Development tools and tests run on Node.js. The package declares no minimum Node.js version by default.
+
+| Library   | tsdown platform | Target   | TypeScript        | Vitest  | engines.node |
+| --------- | --------------- | -------- | ----------------- | ------- | ------------ |
+| Universal | `neutral`       | `es2020` | `types: []`       | `node`  | —            |
+| Node.js   | `node`          | `node22` | `types: ["node"]` | `node`  | `>=22`       |
+| Browser   | `browser`       | `es2020` | DOM               | `jsdom` | —            |
+| React     | `browser`       | `es2020` | React + DOM       | `jsdom` | —            |
+
+These are example configurations. For a Node.js 22 library, enable Node.js types in `tsconfig.build.json`, set the platform and target in `tsdown.config.ts`, and declare the supported `engines.node` range in `package.json`.
+
+For browser libraries, merge these options into `compilerOptions` in `tsconfig.build.json`.
+
+```json
+{
+  "lib": ["ES2020", "DOM", "DOM.Iterable"],
+  "types": []
+}
+```
+
+For React components, set `extends` in the build config to `@ringotangs/tsconfig/react` for JSX and DOM types. Declare `react` as a peer dependency and install React and `@types/react` for development. Do the same for `react-dom` and its types if used directly.
+
+For browser-only libraries, prefer ESM-only output. Update `exports`, `main`, `module`, and `types` to match and remove CJS references. For DOM tests, install `jsdom` as a dev dependency, set Vitest’s `test.environment` to `jsdom`, and enable the same DOM types or React preset for tests in `tsconfig.node.json`.
+
+Production builds omit source maps. Keep `sideEffects: false` only if importing modules has no side effects. If imports register plugins or modify global state, list the affected files or remove the field before publishing.
+
+## Development conventions
+
+- `@` resolves to `src/`. For example, tests can use `import { sum } from '@/index'`.
+- Keep unit tests alongside source files and integration or cross-module tests in `test/`. Use `*.test.ts` or `*.spec.ts`.
+- For TypeScript 5 compatibility, the template pins `@antfu/eslint-config@9.5.1` and uses a pnpm override for `@vitest/eslint-plugin@1.6.27`. Review both version requirements and the override when upgrading.
+- CI checks pushes and pull requests targeting `main`. Release tags must point to commits in the history of `main`. Update both workflows if you use another default branch.
 
 ## Publishing
 

@@ -2,18 +2,19 @@
 
 ## Project Structure & Module Organization
 
-This is a small TypeScript package template built with `tsdown`. Source code lives in `src/`, with the public entry point at `src/index.ts`. The build writes generated output to `dist/`; do not edit generated files directly. TypeScript configuration is split across `tsconfig*.json`, with `tsconfig.build.json` used by `tsdown` and covering co-located test files under `src/`. Build and lint config are in `tsdown.config.ts` and `eslint.config.mjs`.
+This is a small TypeScript package template built with `tsdown`. Source code lives in `src/`, with the public entry point at `src/index.ts`. The build writes generated output to `dist/`; do not edit generated files directly. TypeScript configuration is split across `tsconfig*.json`, with `tsconfig.build.json` used by `tsdown` and excluding test files. `tsconfig.node.json` checks tooling and tests. Build and lint config are in `tsdown.config.ts` and `eslint.config.mjs`.
 
 Use the `@` alias for imports from `src/` when it improves readability, for example `@/utils`.
 
 ## Build, Test, and Development Commands
 
-Use pnpm. We recommend the Node.js version in `.nvmrc` for development. CI and release workflows use that version. Generated packages support Node.js `>=22`.
+Use pnpm. We recommend the Node.js version in `.nvmrc` for development. CI and release workflows use that version. Library source targets ES2020 without ambient Node.js or DOM types. Keep platform-specific APIs opt-in. Tooling and tests use Node.js. The template sets no minimum Node.js version for consumers.
 
-- `pnpm dev`: creates unminified CJS and ESM development bundles and declarations in `dist/`.
-- `pnpm build`: creates minified CJS and ESM production bundles and declarations in `dist/`.
-- `pnpm test`: starts Vitest in watch mode.
-- `pnpm test:run`: runs the Vitest suite once for CI-style checks.
+- `pnpm dev`: creates unminified CJS and ESM development bundles with source maps and declarations in `dist/`.
+- `pnpm dev:watch` rebuilds on source changes.
+- `pnpm build`: creates minified CJS and ESM production bundles and declarations without source maps in `dist/`.
+- `pnpm test`: runs Vitest once.
+- `pnpm test:watch` reruns affected tests on changes.
 - `pnpm lint`: runs ESLint over the repository.
 - `pnpm lint:fix`: applies safe ESLint fixes.
 - `pnpm format`: checks formatting with Prettier.
@@ -32,7 +33,7 @@ Formatting is handled by Prettier, while ESLint uses `@antfu/eslint-config` with
 
 ## Testing Guidelines
 
-Vitest is the test framework. Add tests next to the code they cover under `src/`, using names like `*.test.ts` or `*.spec.ts`; for example, `src/utils/format.test.ts`. Prefer fast unit tests for exported behavior. Run `pnpm test:run` before opening a pull request.
+Vitest is the test framework. Add tests next to the code they cover under `src/`, using names like `*.test.ts` or `*.spec.ts`; for example, `src/utils/format.test.ts`. Prefer fast unit tests for exported behavior. Use `test/` for integration and cross-module tests. Run `pnpm check` before opening a pull request.
 
 ## Commit & Pull Request Guidelines
 

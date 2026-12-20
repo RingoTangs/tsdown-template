@@ -18,7 +18,9 @@ export default defineConfig({
   banner: `/*! ${pkg.name} v${pkg.version} */`,
   minify: isProd,
   sourcemap: !isProd,
-  platform: 'node',
+  platform: 'neutral',
+  fixedExtension: true,
+  target: 'es2020',
   // 仅在生产构建时进行 npm 包校验
   publint: isProd,
   attw: {

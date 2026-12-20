@@ -6,7 +6,6 @@
 
 <p align="center">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%3E%3D22-5FA04E?logo=nodedotjs&logoColor=white">
   <img alt="pnpm" src="https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white">
   <img alt="tsdown" src="https://img.shields.io/badge/tsdown-0.23-0F172A?logo=vite&logoColor=white">
   <img alt="Vitest" src="https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white">
@@ -24,16 +23,17 @@
 
 ## 环境要求
 
-- 运行包需要 Node.js `>=22`
 - 开发时推荐使用 `.nvmrc` 指定的 Node.js 版本，CI 和发布流程也使用该版本。
 - pnpm `10`
 
 ## 日常开发
 
 - `pnpm i`：安装依赖
-- `pnpm dev`：生成未压缩的本地开发构建
+- `pnpm dev`：生成未压缩的本地开发构建，包含 source map
+- `pnpm dev:watch`：源码变更时自动重新构建
 - `pnpm build`：生成压缩后的生产构建，仅在生产构建中启用 publint 包规范检查和 attw TypeScript 类型解析兼容性检查（`node16` profile）
 - `pnpm test`：执行一次 Vitest 测试
+- `pnpm test:watch`：文件变更时重新运行相关测试
 - `pnpm lint`：对仓库运行 ESLint
 - `pnpm lint:fix`：应用 ESLint 自动修复
 - `pnpm format`：使用 Prettier 检查格式
@@ -46,7 +46,7 @@
 ## 使用方式
 
 1. 在 GitHub 点击 **Use this template** 创建新仓库。
-2. 更新 `package.json` 中的包名及相关元信息。
+2. 在 `package.json` 中更新 `name`、`version`、`description`、`author`、`repository`、`bugs` 和 `homepage`。
 3. 将 `src/` 中的示例代码替换为你的库实现。
 4. 使用 `pnpm install` 安装依赖。如果使用 nvm，请在项目根目录执行以下命令。
 
@@ -59,7 +59,40 @@
 5. 开发时执行 `pnpm dev`。
 6. 使用 `pnpm check` 校验变更，并执行 `pnpm build` 检查生产包。
 
-当前构建面向 Node.js（`platform: 'node'`）。
+## 选择运行平台
+
+默认源码只使用 ES2020 标准库类型，不自动加载 Node.js 或 DOM 全局类型。ESM 是跨平台入口，CJS 入口供 Node.js 使用。开发工具和测试仍使用 Node.js。发布包默认不指定最低 Node.js 版本。
+
+| 库类型  | tsdown 平台 | 构建目标 | TypeScript        | Vitest  | engines.node |
+| ------- | ----------- | -------- | ----------------- | ------- | ------------ |
+| 通用    | `neutral`   | `es2020` | `types: []`       | `node`  | —            |
+| Node.js | `node`      | `node22` | `types: ["node"]` | `node`  | `>=22`       |
+| 浏览器  | `browser`   | `es2020` | DOM               | `jsdom` | —            |
+| React   | `browser`   | `es2020` | React + DOM       | `jsdom` | —            |
+
+上表列出可选配置。以 Node.js 22 库为例，在 `tsconfig.build.json` 中启用 Node.js 类型，在 `tsdown.config.ts` 中设置平台和目标，并在 `package.json` 中声明实际支持的 `engines.node` 范围。
+
+浏览器库可将以下选项合并到 `tsconfig.build.json` 的 `compilerOptions` 中。
+
+```json
+{
+  "lib": ["ES2020", "DOM", "DOM.Iterable"],
+  "types": []
+}
+```
+
+React 组件库可将构建配置的 `extends` 改为 `@ringotangs/tsconfig/react`，启用 JSX 和 DOM 类型。将 `react` 声明为 peer dependency，并在开发依赖中安装 React 和 `@types/react`。如果直接使用 React DOM，同样配置 `react-dom` 和对应类型。
+
+仅面向浏览器时，建议使用 ESM 单格式构建，同步调整 `exports`、`main`、`module` 和 `types`，移除 CJS 引用。需要 DOM 测试时，安装 `jsdom` 开发依赖，将 Vitest 的 `test.environment` 设为 `jsdom`，并在 `tsconfig.node.json` 中为测试同步启用 DOM 类型或 React 预设。
+
+生产构建不生成 source map。仅当导入模块不会产生副作用时保留 `sideEffects: false`。如果导入时会注册插件或修改全局状态，请在发布前标明有副作用的文件或移除该字段。
+
+## 开发约定
+
+- `@` 指向 `src/`。例如，在测试中可用 `import { sum } from '@/index'`。
+- 单元测试与源码放在一起，集成测试和跨模块测试放在 `test/`。使用 `*.test.ts` 或 `*.spec.ts` 命名。
+- 为兼容 TypeScript 5，模板固定了 `@antfu/eslint-config@9.5.1`，并通过 pnpm overrides 固定 `@vitest/eslint-plugin@1.6.27`。升级前请一起核对版本要求和覆盖规则。
+- CI 默认检查 `main` 分支及以它为目标的 PR。发布标签必须指向 `main` 历史中的提交。使用其他默认分支时，请同步更新两个工作流。
 
 ## 发布说明
 

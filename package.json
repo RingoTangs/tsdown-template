@@ -45,13 +45,12 @@
   "files": [
     "dist"
   ],
-  "engines": {
-    "node": ">=22"
-  },
   "scripts": {
     "dev": "cross-env NODE_ENV=development tsdown",
+    "dev:watch": "cross-env NODE_ENV=development tsdown --watch",
     "build": "cross-env NODE_ENV=production tsdown",
     "test": "vitest run",
+    "test:watch": "vitest --watch",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --check .",
@@ -63,7 +62,7 @@
     "prepublishOnly": "pnpm check && pnpm build && pnpm pack:check"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^9.5.1",
+    "@antfu/eslint-config": "9.5.1",
     "@arethetypeswrong/core": "^0.18.5",
     "@prettier/plugin-xml": "^3.4.2",
     "@ringotangs/tsconfig": "^0.3.0",
