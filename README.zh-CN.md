@@ -72,7 +72,11 @@
 
 上表列出可选配置。以 Node.js 22 库为例，在 `tsconfig.build.json` 中启用 Node.js 类型，在 `tsdown.config.ts` 中设置平台和目标，并在 `package.json` 中声明实际支持的 `engines.node` 范围。
 
-浏览器库可将以下选项合并到 `tsconfig.build.json` 的 `compilerOptions` 中。
+### 浏览器库
+
+TypeScript 在检查测试文件时，也会检查测试导入的源码。如果源码使用了 DOM 类型，即使 Vitest 在 Node.js 中运行，也要为两个项目都启用 DOM 类型。
+
+将以下选项合并到 `tsconfig.build.json` 的 `compilerOptions` 中。
 
 ```json
 {
@@ -81,9 +85,35 @@
 }
 ```
 
-React 组件库可将构建配置的 `extends` 改为 `@ringotangs/tsconfig/react`，启用 JSX 和 DOM 类型。将 `react` 声明为 peer dependency，并在开发依赖中安装 React 和 `@types/react`。如果直接使用 React DOM，同样配置 `react-dom` 和对应类型。
+将以下选项合并到 `tsconfig.node.json` 的 `compilerOptions` 中，保留工具和测试所需的 Node.js 类型。
 
-仅面向浏览器时，建议使用 ESM 单格式构建，同步调整 `exports`、`main`、`module` 和 `types`，移除 CJS 引用。需要 DOM 测试时，安装 `jsdom` 开发依赖，将 Vitest 的 `test.environment` 设为 `jsdom`，并在 `tsconfig.node.json` 中为测试同步启用 DOM 类型或 React 预设。
+```json
+{
+  "lib": ["ES2020", "DOM", "DOM.Iterable"],
+  "types": ["node"]
+}
+```
+
+### React 组件库
+
+将两份配置的 `extends` 都设为 `@ringotangs/tsconfig/react`。该预设已配置 `jsx: "react-jsx"` 和上面列出的三个类型库。保留各自的 `compilerOptions`、`include` 和 `exclude` 设置。
+
+将 `react` 声明为 peer dependency，并在开发依赖中安装 React 和 `@types/react`。如果直接使用 React DOM，同样配置 `react-dom` 和对应类型。
+
+### 类型与测试环境
+
+| 选项               | 作用                            |
+| ------------------ | ------------------------------- |
+| `lib`              | 选择标准库和 DOM 类型声明       |
+| `types`            | 指定自动提供全局类型的包        |
+| `jsx`              | 控制 TypeScript 处理 JSX 的方式 |
+| `test.environment` | 指定 Vitest 的测试运行环境      |
+
+DOM 类型声明不会在运行时创建 `window` 或 `document`。如果测试只引用 DOM 类型，可以继续使用 `node`。如果测试或导入的代码在运行时访问 DOM，可安装开发依赖 `jsdom`，并在 `vitest.config.ts` 中将 `test.environment` 设为 `jsdom`。
+
+### 包输出
+
+仅面向浏览器时，建议使用 ESM 单格式构建，同步调整 `exports`、`main`、`module` 和 `types`，移除 CJS 引用。
 
 生产构建不生成 source map。仅当导入模块不会产生副作用时保留 `sideEffects: false`。如果导入时会注册插件或修改全局状态，请在发布前标明有副作用的文件或移除该字段。
 

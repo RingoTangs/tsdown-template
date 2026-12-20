@@ -72,7 +72,11 @@ Library source uses ES2020 standard library types without ambient Node.js or DOM
 
 These are example configurations. For a Node.js 22 library, enable Node.js types in `tsconfig.build.json`, set the platform and target in `tsdown.config.ts`, and declare the supported `engines.node` range in `package.json`.
 
-For browser libraries, merge these options into `compilerOptions` in `tsconfig.build.json`.
+### Browser libraries
+
+TypeScript checks imported source files as part of the test project. If those files use DOM types, enable them in both projects even when Vitest runs in Node.js.
+
+Merge these options into `compilerOptions` in `tsconfig.build.json`.
 
 ```json
 {
@@ -81,9 +85,35 @@ For browser libraries, merge these options into `compilerOptions` in `tsconfig.b
 }
 ```
 
-For React components, set `extends` in the build config to `@ringotangs/tsconfig/react` for JSX and DOM types. Declare `react` as a peer dependency and install React and `@types/react` for development. Do the same for `react-dom` and its types if used directly.
+In `tsconfig.node.json`, merge the following into `compilerOptions` to retain Node.js types for tooling and tests.
 
-For browser-only libraries, prefer ESM-only output. Update `exports`, `main`, `module`, and `types` to match and remove CJS references. For DOM tests, install `jsdom` as a dev dependency, set Vitest’s `test.environment` to `jsdom`, and enable the same DOM types or React preset for tests in `tsconfig.node.json`.
+```json
+{
+  "lib": ["ES2020", "DOM", "DOM.Iterable"],
+  "types": ["node"]
+}
+```
+
+### React components
+
+In both files, set `extends` to `@ringotangs/tsconfig/react`. The preset provides `jsx: "react-jsx"` and the three libraries above. Keep each file’s existing `compilerOptions`, `include`, and `exclude` settings.
+
+Declare `react` as a peer dependency and install React and `@types/react` for development. Do the same for `react-dom` and its types if used directly.
+
+### Types and test environments
+
+| Option             | Purpose                                                     |
+| ------------------ | ----------------------------------------------------------- |
+| `lib`              | Selects standard library and DOM declarations               |
+| `types`            | Selects packages that automatically contribute global types |
+| `jsx`              | Controls how TypeScript handles JSX                         |
+| `test.environment` | Selects the runtime for Vitest tests                        |
+
+DOM declarations do not create `window` or `document` at runtime. Keep `node` for tests that only reference DOM types. If tests or imported code access the DOM at runtime, install `jsdom` as a dev dependency and set `test.environment` to `jsdom` in `vitest.config.ts`.
+
+### Package output
+
+For browser-only libraries, prefer ESM-only output. Update `exports`, `main`, `module`, and `types` to match and remove CJS references.
 
 Production builds omit source maps. Keep `sideEffects: false` only if importing modules has no side effects. If imports register plugins or modify global state, list the affected files or remove the field before publishing.
 
