@@ -25,7 +25,7 @@
 ## Requirements
 
 - Node.js `>=22` to run the package
-- Node.js `22.23.2` to develop this template
+- For development, we recommend the Node.js version in `.nvmrc`. CI and release workflows use this version.
 - pnpm `10`
 
 ## Development
@@ -48,8 +48,16 @@
 1. Select **Use this template** on GitHub to create a new repository.
 2. Update the package name and related metadata in `package.json`.
 3. Replace the example code in `src/` with your library implementation.
-4. Run `pnpm i` to install dependencies, then use `pnpm dev` during development.
-5. Verify changes with `pnpm check` and run `pnpm build` to check the production package.
+4. Install dependencies with `pnpm install`. If you use nvm, run the following commands from the project root.
+
+   ```bash
+   nvm install
+   nvm use
+   pnpm install
+   ```
+
+5. Run `pnpm dev` during development.
+6. Verify changes with `pnpm check` and run `pnpm build` to check the production package.
 
 The build targets Node.js (`platform: 'node'`).
 

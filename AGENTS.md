@@ -8,7 +8,7 @@ Use the `@` alias for imports from `src/` when it improves readability, for exam
 
 ## Build, Test, and Development Commands
 
-Use pnpm with Node.js `22.23.2`. Generated packages support Node.js `>=22`.
+Use pnpm. We recommend the Node.js version in `.nvmrc` for development. CI and release workflows use that version. Generated packages support Node.js `>=22`.
 
 - `pnpm dev`: creates unminified CJS and ESM development bundles and declarations in `dist/`.
 - `pnpm build`: creates minified CJS and ESM production bundles and declarations in `dist/`.

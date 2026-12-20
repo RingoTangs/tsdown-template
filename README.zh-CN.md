@@ -25,7 +25,7 @@
 ## 环境要求
 
 - 运行包需要 Node.js `>=22`
-- 开发此模板需要 Node.js `22.23.2`
+- 开发时推荐使用 `.nvmrc` 指定的 Node.js 版本，CI 和发布流程也使用该版本。
 - pnpm `10`
 
 ## 日常开发
@@ -48,8 +48,16 @@
 1. 在 GitHub 点击 **Use this template** 创建新仓库。
 2. 更新 `package.json` 中的包名及相关元信息。
 3. 将 `src/` 中的示例代码替换为你的库实现。
-4. 执行 `pnpm i` 安装依赖，开发时使用 `pnpm dev`。
-5. 使用 `pnpm check` 校验变更，并执行 `pnpm build` 检查生产包。
+4. 使用 `pnpm install` 安装依赖。如果使用 nvm，请在项目根目录执行以下命令。
+
+   ```bash
+   nvm install
+   nvm use
+   pnpm install
+   ```
+
+5. 开发时执行 `pnpm dev`。
+6. 使用 `pnpm check` 校验变更，并执行 `pnpm build` 检查生产包。
 
 当前构建面向 Node.js（`platform: 'node'`）。
 
