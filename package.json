@@ -49,7 +49,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "tsdown",
+    "dev": "cross-env NODE_ENV=development tsdown",
     "build": "cross-env NODE_ENV=production tsdown",
     "test": "vitest run",
     "lint": "eslint .",
