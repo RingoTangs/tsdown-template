@@ -63,7 +63,7 @@
     "prepublishOnly": "pnpm check && pnpm build && pnpm pack:check"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^8.3.0",
+    "@antfu/eslint-config": "^10.0.0",
     "@arethetypeswrong/core": "^0.18.5",
     "@prettier/plugin-xml": "^3.4.2",
     "@ringotangs/tsconfig": "^0.3.0",
